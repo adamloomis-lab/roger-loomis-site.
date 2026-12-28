@@ -166,14 +166,9 @@ $$('form[data-send]').forEach((form) => {
     msg.classList.remove('is-bad');
     try {
       const data = new FormData(form);
-      if (form.dataset.send === 'netlify') {
-        const r = await fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() });
-        if (!r.ok) throw new Error(String(r.status));
-      } else {
-        const r = await fetch(form.dataset.send, { method: 'POST', headers: { accept: 'application/json' }, body: data });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || String(j.success) !== 'true') throw new Error(String(r.status));
-      }
+      // Never leave someone looking at "Sending": give up after 20 seconds and say so.
+      const r = await fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString(), signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw new Error(String(r.status));
       form.reset();
       msg.textContent = form.dataset.done;
     } catch {

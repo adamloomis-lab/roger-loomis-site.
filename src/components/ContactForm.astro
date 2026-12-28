@@ -1,11 +1,11 @@
 ---
-const { subject, message = 'Your message', done = 'Thank you. Your message is on its way to Roger.', button = 'Send message' } = Astro.props;
+// Netlify stores each message under this name, and the ALM Hub emails an alert for it.
+const { form = 'contact', subject, message = 'Your message', done = 'Thank you. Your message is on its way to Roger.', button = 'Send message' } = Astro.props;
 const subjects = ['General Inquiry', 'Book Question', 'Speaking Engagement', 'Group Study Pricing (Running Your Race)', 'Subscription Question', 'Other'];
 ---
-<form class="form" action="https://formsubmit.co/contact@adamloomis.online" method="POST" data-send="https://formsubmit.co/ajax/contact@adamloomis.online" data-done={done}>
-  <input type="hidden" name="_captcha" value="false" />
-  <input type="hidden" name="_subject" value="New message from rogerloomis.us" />
-  <p class="hp" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off" /></label></p>
+<form class="form" name={form} method="POST" data-netlify="true" netlify-honeypot="bot-field" data-send="netlify" data-done={done}>
+  <input type="hidden" name="form-name" value={form} />
+  <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
   <div class="form__two">
     <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required /></div>
     <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
