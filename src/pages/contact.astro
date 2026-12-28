@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Seam from '../components/Seam.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+const c = site.church;
+---
+<Base title="Contact Roger Loomis" description="Send Roger Loomis a message about his books, a speaking invitation, a group study or anything on your heart. He and his team read every one." jsonLd={{ '@context': 'https://schema.org', '@type': 'ContactPage', url: `${site.url}/contact` }}>
+  <div class="head wrap"><h1 class="h-xl">Write to Roger</h1>
+    <Seam class="head__seam" seed="contact" w={1400} h={110} through={[[0, 58], [500, 44], [960, 66], [1400, 50]]} jag={17} step={50} min={2.5} max={9} twigs={6} reach={70} draw="load" />
+  </div>
+  <div class="wrap two two--top" style="padding-bottom:var(--band)">
+    <div>
+      <p class="lede">Have a question about one of his books? Need guidance, or just want to connect? Roger and his team do their best to respond to every message.</p>
+      <dl class="facts" style="margin-top:44px">
+        <div><dt>Want him to speak?</dt><dd><a href="/speaking">See what he speaks about</a></dd></div>
+        <div><dt>Want an answer now?</dt><dd><button class="askqs__plain link" type="button" data-ask-roger><span class="mend">Open the Ask Roger assistant</span></button></dd></div>
+        <div><dt>Hear him in person</dt><dd><a href="/church-in-jefferson-ohio">{c.name}</a><br />{c.street}, {c.city}, {c.state}</dd></div>
+        <div><dt>Follow along</dt><dd class="follow">{site.social.map((s) => <a href={s.href} target="_blank" rel="noopener me" aria-label={s.label}><Icon name={s.name} /></a>)}</dd></div>
+      </dl>
+    </div>
+    <ContactForm />
+  </div>
+</Base>
+<style>
+  .askqs__plain { padding: 0; border: 0; background: none; cursor: pointer; text-align: left; min-height: 32px; }
+  .follow { display: flex; margin-left: -12px; }
+  .follow a { display: grid; place-items: center; width: 48px; height: 48px; color: var(--ink); transition: transform .35s var(--ease); }
+  .follow a:hover { transform: translateY(-3px); color: var(--gold-text); }
+</style>

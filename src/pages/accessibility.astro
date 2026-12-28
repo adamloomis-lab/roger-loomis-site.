@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import legal from '../data/legal.json';
+---
+<Base title="Accessibility statement" description="How rogerloomis.us works to be readable and usable for everyone, and how to reach us if something gets in your way.">
+  <div class="wrap legal">
+    <div class="head"><h1 class="h-lg">Accessibility statement</h1><p class="meta" style="margin-top:18px">Last updated December 2026</p></div>
+    <div class="prose read" style="padding-bottom:var(--band)" set:html={legal.accessibility} />
+  </div>
+</Base>

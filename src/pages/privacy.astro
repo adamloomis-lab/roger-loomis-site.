@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import legal from '../data/legal.json';
+---
+<Base title="Privacy policy" description="How rogerloomis.us collects, uses and protects your information.">
+  <div class="wrap legal">
+    <div class="head"><h1 class="h-lg">Privacy policy</h1><p class="meta" style="margin-top:18px">Last updated December 2026</p></div>
+    <div class="prose read" style="padding-bottom:var(--band)" set:html={legal.privacy} />
+  </div>
+</Base>

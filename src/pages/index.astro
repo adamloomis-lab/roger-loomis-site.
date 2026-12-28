@@ -1,0 +1,174 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Seam from '../components/Seam.astro';
+import Cover from '../components/Cover.astro';
+import MendedPhoto from '../components/MendedPhoto.astro';
+import AskForm from '../components/AskForm.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { crack, halves, type Pt } from '../lib/seam';
+import { allPosts, minutes } from '../lib/posts';
+import { books, site } from '../data/site';
+import portrait from '../assets/roger-portrait.png';
+import couple from '../assets/roger-and-lori.png';
+import holding from '../assets/roger-with-book.jpg';
+import preaching from '../assets/roger-preaching.jpg';
+import bowl from '../assets/bowl.png';
+
+const posts = await allPosts();
+const [lead, ...rest] = posts;
+const healing = books[0];
+// The first plain paragraph of the newest post, so the page always opens with Roger’s own words.
+const opening = (lead.body ?? '').split(/\n\s*\n/).find((p) => /^[A-Z“]/.test(p.trim()) && p.length > 80)?.replace(/[_*]/g, '') ?? '';
+
+// The hero is one sheet of porcelain, broken once. Desktop and phone each get their own break.
+const D = { w: 1440, h: 860, p: [[0, 452], [250, 418], [520, 470], [800, 520], [1060, 596], [1440, 642]] as Pt[], jag: 17, step: 52, seed: 'hero' };
+const M = { w: 390, h: 760, p: [[0, 494], [120, 512], [250, 486], [390, 520]] as Pt[], jag: 9, step: 26, seed: 'hero-m' };
+const cd = halves(crack(D.p, D.seed, D.jag, D.step), D.w, D.h);
+const cm = halves(crack(M.p, M.seed, M.jag, M.step), M.w, M.h);
+
+// The seam under Roger and Lori is also the top edge of the next section.
+const J = { w: 1440, h: 60, p: [[-6, 34], [420, 24], [900, 38], [1446, 28]] as Pt[] };
+const JM = { w: 390, h: 60, p: [[-4, 30], [130, 36], [260, 26], [394, 34]] as Pt[] };
+const edge = (j: typeof J, seed: string, jag: number, step: number) => `polygon(${crack(j.p, seed, jag, step).map(([x, y]) => `${((x / j.w) * 100).toFixed(2)}% ${y.toFixed(1)}px`).join(', ')}, 100% 100%, 0 100%)`;
+const join = `--join-d:${edge(J, 'pair', 12, 48)};--join-m:${edge(JM, 'pair-m', 7, 26)}`;
+
+const questions = ['How do I heal from past hurts?', 'Why should I be part of a local church?', 'What have you learned about parenting?', 'How do I know God is still speaking to me?'];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Roger Loomis', url: `${site.url}/`, description: site.description, publisher: { '@id': `${site.url}/#roger` } },
+];
+---
+<Base title="Roger Loomis | Pastor, author and speaker" description={site.description} jsonLd={ld} bodyClass="home">
+  <section class="hero" aria-label="Roger Loomis">
+    <div class="hero__plate hero__plate--a" style={`--cut-d:${cd.a};--cut-m:${cm.a}`}>
+      <h1 class="hero__name"><span>Roger</span> <span>Loomis</span></h1>
+    </div>
+    <div class="hero__man">
+      <Picture src={portrait} alt="Roger Loomis, smiling, in glasses and a checked shirt" formats={['avif', 'webp']} fallbackFormat="png" widths={[360, 560, 893]} sizes="(max-width: 860px) 78vw, 45vw" quality={72} loading="eager" fetchpriority="high" />
+    </div>
+    <div class="hero__plate hero__plate--b" style={`--cut-d:${cd.b};--cut-m:${cm.b}`}>
+      <div class="hero__name" aria-hidden="true"><span>Roger</span> <span>Loomis</span></div>
+      <div class="hero__say">
+        <p>I’ve been a pastor for nearly five decades. I write honest encouragement for people who love Jesus and still hurt.</p>
+        <div class="row">
+          <a class="btn" href="#new"><span>Read what’s new</span></a>
+          <button class="btn btn--line" type="button" data-ask-roger><span>Ask me a question</span></button>
+        </div>
+      </div>
+    </div>
+    <Seam class="hero__seam hero__seam--d" seed={D.seed} w={D.w} h={D.h} through={D.p} jag={D.jag} step={D.step} min={4} max={13} twigs={6} reach={170} stretch draw="load" />
+    <Seam class="hero__seam hero__seam--m" seed={M.seed} w={M.w} h={M.h} through={M.p} jag={M.jag} step={M.step} min={2.6} max={8} twigs={4} reach={70} stretch draw="load" />
+  </section>
+
+  <section class="new" id="new">
+    <div class="wrap new__grid">
+      <article class="new__lead">
+        <a class="new__big" href={`/blog/${lead.id}`}><h2>{lead.data.title}</h2></a>
+        <Seam seed={lead.id} w={900} h={70} through={[[0, 36], [430, 28], [900, 40]]} jag={12} step={44} min={2.5} max={8} taper="end" twigs={3} reach={46} />
+        <p class="lede">{lead.data.description}</p>
+        <p class="new__open">{opening}</p>
+        <p class="meta">{lead.data.category}, {minutes(lead)} minute read</p>
+        <a class="link" href={`/blog/${lead.id}`} aria-label={`Read the post: ${lead.data.title}`}><span class="mend">Read the post</span></a>
+      </article>
+      <div class="new__side">
+        <h2>Also new from Roger</h2>
+        <ul class="rows">
+          {rest.slice(0, 5).map((p) => (
+            <li><a class="rowlink" href={`/blog/${p.id}`}><b>{p.data.title}</b><span class="meta">{p.data.category}, {minutes(p)} minute read</span></a></li>
+          ))}
+        </ul>
+        <a class="link" href="/blog"><span class="mend">See all {posts.length} posts</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bowl dark" data-bowl aria-label="Healing Our Broken Places">
+    <div class="bowl__pin">
+      <div class="bowl__art" data-bowl-art>
+        <Image src={bowl} alt="A stoneware bowl, once broken, mended along every crack with gold" widths={[640, 1000, 1600]} sizes="(max-width: 900px) 100vw, 860px" format="webp" quality={80} />
+      </div>
+      <div class="bowl__lines">
+        <p data-line>You are saved.</p>
+        <p data-line>And you don’t have to stay broken.</p>
+      </div>
+      <div class="bowl__book" data-bowl-book>
+        <Cover slug={healing.slug} title={healing.title} sizes="232px" />
+        <div>
+          <h2>{healing.title}</h2>
+          <p>{healing.short} Roger shares his own story, and a clear path toward the healing Jesus promised.</p>
+          <div class="row">
+            <a class="btn btn--gold" href={healing.buy.href} target="_blank" rel="noopener"><span>{healing.buy.label}</span></a>
+            <a class="btn btn--line" href={`/preview/${healing.slug}`}><span>Read a preview</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ask" aria-labelledby="ask-h">
+    <div class="wrap ask__grid">
+      <div class="ask__words">
+        <h2 class="h-xl" id="ask-h">What would you ask a pastor?</h2>
+        <p class="lede">Go ahead. This assistant answers from the books and blog posts Roger has written, and it can read the answer to you in his voice.</p>
+        <AskForm id="home" />
+        <ul class="askqs">
+          {questions.map((q) => <li><button type="button" data-ask-roger={q}><span class="mend">{q}</span></button></li>)}
+        </ul>
+        <p class="meta ask__note">It is automated, and it is encouragement, not counseling. To reach Roger himself, <a href="/contact">send him a message</a>.</p>
+      </div>
+      <MendedPhoto src={holding} alt="Roger holding a copy of Healing Our Broken Places at church" seed="holding" w={620} h={860} through={[[0, 610], [210, 566], [400, 640], [620, 590]]} sizes="(max-width: 860px) 92vw, 38vw" position="46% 22%" />
+    </div>
+  </section>
+
+  <section class="shelf" aria-labelledby="shelf-h">
+    <div class="wrap">
+      <div class="shelf__top">
+        <h2 class="h-lg" id="shelf-h">Three more from his shelf</h2>
+        <a class="link" href="/books"><span class="mend">Compare all four books</span></a>
+      </div>
+      <ul>
+        {books.slice(1).map((b) => (
+          <li>
+            <a href={`/books#${b.slug}`} aria-hidden="true" tabindex="-1"><Cover slug={b.slug} title={b.title} sizes="(max-width: 860px) 38vw, 28vw" /></a>
+            <h3>{b.title}</h3>
+            <p>{b.short}</p>
+            <div class="row">
+              <a class="link" href={b.buy.href} target="_blank" rel="noopener" aria-label={`${b.buy.label}: ${b.title}`}><span class="mend">{b.buy.label}</span></a>
+              <a class="link" href={`/preview/${b.slug}`} aria-label={`Preview: ${b.title}`}><span class="mend">Preview</span></a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pair" aria-labelledby="pair-h">
+    <div class="wrap pair__in">
+      <div class="pair__pic">
+        <Image src={couple} alt="Roger and Lori Loomis, arm in arm and smiling" widths={[480, 760, 1068]} sizes="(max-width: 860px) 100vw, 52vw" format="webp" quality={80} />
+      </div>
+      <div class="pair__say">
+        <h2 class="h-lg" id="pair-h">Roger and Lori have been at this a while</h2>
+        <p class="lede">They married in 1977. Since then they have pastored six churches across North Carolina, Alabama and Ohio, raised two sons and two daughters, and welcomed nine grandchildren.</p>
+        <p>Today they lead Hope Community Church in Jefferson, Ohio, the town where Roger grew up. He writes the way he preaches: from decades of showing up, making mistakes, learning, and pressing forward in faith.</p>
+        <div class="row">
+          <a class="btn" href="/about"><span>Read his story</span></a>
+          <a class="btn btn--line" href="/church-in-jefferson-ohio"><span>Visit on a Sunday</span></a>
+        </div>
+      </div>
+    </div>
+    <Seam class="pair__seam pair__seam--d" seed="pair" w={J.w} h={J.h} through={J.p} jag={12} step={48} min={4} max={12} twigs={7} reach={80} stretch />
+    <Seam class="pair__seam pair__seam--m" seed="pair-m" w={JM.w} h={JM.h} through={JM.p} jag={7} step={26} min={2.6} max={7} twigs={3} reach={36} stretch />
+  </section>
+
+  <section class="invite invite--joined dark" style={join} aria-labelledby="inv-h">
+    <div class="invite__pic"><Image src={preaching} alt="Roger preaching from the pulpit at Hope Community Church" widths={[600, 900, 1177]} sizes="(max-width: 860px) 100vw, 50vw" format="webp" quality={78} /></div>
+    <div class="invite__say">
+      <h2 class="h-lg" id="inv-h">Have Roger speak to your people</h2>
+      <p>A Sunday service, a men’s group, a pastors’ gathering or a book study. Tell him who will be in the room and what they are carrying.</p>
+      <a class="btn btn--light" href="/speaking"><span>Invite Roger to speak</span></a>
+    </div>
+  </section>
+
+  <Newsletter />
+</Base>

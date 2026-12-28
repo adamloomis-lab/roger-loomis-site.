@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import legal from '../data/legal.json';
+---
+<Base title="Terms of service" description="The terms for using rogerloomis.us, the website of pastor and author Roger Loomis.">
+  <div class="wrap legal">
+    <div class="head"><h1 class="h-lg">Terms of service</h1><p class="meta" style="margin-top:18px">Last updated December 2026</p></div>
+    <div class="prose read" style="padding-bottom:var(--band)" set:html={legal.terms} />
+  </div>
+</Base>

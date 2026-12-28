@@ -1,0 +1,25 @@
+---
+// Book covers with real thickness. Running Your Race never had a cover, so it gets a set one.
+import { Image } from 'astro:assets';
+import healing from '../assets/books/healing-our-broken-places.jpg';
+import parents from '../assets/books/raising-parents-is-tough.jpg';
+import preacher from '../assets/books/monday-morning-preacher.jpg';
+const { slug, title, sizes = '(max-width: 700px) 60vw, 340px', loading = 'lazy' } = Astro.props;
+const map: Record<string, ImageMetadata> = { 'healing-our-broken-places': healing, 'raising-parents-is-tough': parents, 'monday-morning-preacher': preacher };
+const src = map[slug];
+---
+<div class:list={['cover', `cover--${slug}`]} data-tilt>
+  <div class="cover__book">
+    {src ? (
+      <Image src={src} alt={`${title}, book cover`} widths={[240, 360, 520, 700].filter((w) => w <= src.width)} sizes={sizes} format="webp" quality={80} loading={loading} />
+    ) : (
+      <div class="cover__set" role="img" aria-label={`${title} by Roger Loomis`}>
+        <svg viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => <path d={`M${-40 + i * 26} 640 C ${70 + i * 40} 420, ${330 + i * 34} 380, ${300 + i * 60} -40`} fill="none" stroke="#f1f2f0" stroke-opacity={0.9 - i * 0.12} stroke-width="3" />)}
+        </svg>
+        <span aria-hidden="true">Running<br />Your<br />Race</span>
+        <i aria-hidden="true">Roger Loomis</i>
+      </div>
+    )}
+  </div>
+</div>

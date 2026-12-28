@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Monogram from '../components/Monogram.astro';
+---
+<Base title="Page not found" description="That page is not here. Try the blog, the books, or ask Roger." noindex>
+  <div class="wrap lost">
+    <Monogram seed="lost" text="404" draw="load" />
+    <h1 class="h-lg">This page broke. You can still get home.</h1>
+    <div class="row" style="margin-top:30px"><a class="btn" href="/"><span>Go home</span></a><a class="btn btn--line" href="/blog"><span>Read the blog</span></a></div>
+  </div>
+</Base>

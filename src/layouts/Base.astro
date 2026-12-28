@@ -1,0 +1,80 @@
+---
+import '../styles/site.css';
+import '../styles/chat.css';
+import { getImage } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: 'website' | 'article' | 'book' | 'profile';
+  jsonLd?: object | object[];
+  noindex?: boolean;
+  bodyClass?: string;
+}
+const { title, description, image = '/og/home.jpg', type = 'website', jsonLd, noindex, bodyClass } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+const canonical = new URL(path || '/', site.url).href.replace(/\/$/, path === '/' ? '/' : '');
+const fullTitle = title.includes('Roger Loomis') ? title : `${title} | Roger Loomis`;
+const avatar = await getImage({ src: logo, width: 160, format: 'webp' });
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${site.url}/#roger`,
+  name: 'Roger Loomis',
+  jobTitle: ['Pastor', 'Author', 'Speaker'],
+  url: `${site.url}/`,
+  image: `${site.url}/og/home.jpg`,
+  worksFor: { '@type': 'Church', name: site.church.name, url: site.church.url },
+  alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Evangel University' }, { '@type': 'CollegeOrUniversity', name: 'Liberty University' }],
+  sameAs: site.social.map((s) => s.href),
+};
+const ld = [person, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#eceeec" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Roger Loomis: the blog" href="/rss.xml" />
+    <link rel="preload" href="/fonts/bodoni-moda-400_700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson-200_800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:site_name" content="Roger Loomis" />
+    <meta property="og:type" content={type === 'website' ? 'website' : type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, site.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+    {ld.map((d) => <script is:inline type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <script is:inline>
+      var d = document.documentElement; d.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+      try { if (localStorage.getItem('roger-text') === 'large') d.classList.add('large-text'); } catch (e) {}
+    </script>
+  </head>
+  <body class:list={[bodyClass, 'at-top']} data-avatar={avatar.src}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header path={path || '/'} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    <script>
+      import '../scripts/main.js';
+      import '../scripts/ask-roger.js';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Seam from '../components/Seam.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { allPosts, fmtDate, minutes } from '../lib/posts';
+import { site } from '../data/site';
+const posts = await allPosts();
+const cats = [...new Set(posts.map((p) => p.data.category))].sort((a, b) => posts.filter((p) => p.data.category === b).length - posts.filter((p) => p.data.category === a).length);
+const plain = (s = '') => s.replace(/[#>*_\[\]()]/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: 'Roger Loomis: the blog', url: `${site.url}/blog`, author: { '@id': `${site.url}/#roger` }, blogPost: posts.slice(0, 12).map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: `${site.url}/blog/${p.id}`, datePublished: p.data.date.toISOString().slice(0, 10) })) };
+---
+<Base title="The blog" description={`${posts.length} posts from Roger Loomis on faith, healing, family, church life and leadership. Search them all, or pick a topic.`} jsonLd={ld}>
+  <div class="wrap">
+    <div class="head">
+      <h1 class="h-xl">The blog</h1>
+      <p class="lede">Straight talk from a lifelong pastor, written for whatever kind of week you are having.</p>
+    <Seam class="head__seam" seed="blog" w={1400} h={110} through={[[0, 58], [500, 44], [960, 66], [1400, 50]]} jag={17} step={50} min={2.5} max={9} twigs={6} reach={70} draw="load" />
+    </div>
+    <div class="finder" role="search">
+      <form class="finder__q">
+        <label class="sr" for="find">Search the posts</label>
+        <input id="find" type="search" placeholder="Search the posts" autocomplete="off" />
+      </form>
+      <div class="cats" role="group" aria-label="Pick a topic">
+        <button class="mend" type="button" data-cat-pick="" aria-pressed="true">Everything</button>
+        {cats.map((c) => <button class="mend" type="button" data-cat-pick={c} aria-pressed="false">{c}</button>)}
+      </div>
+      <p class="meta" data-count role="status">{posts.length} posts</p>
+    </div>
+    <ul class="plist" data-posts>
+      {posts.map((p) => (
+        <li data-cat={p.data.category} data-text={`${p.data.title} ${p.data.author} ${p.data.category} ${p.data.description} ${plain(p.body)}`.toLowerCase()}>
+          <a class="rowlink" href={`/blog/${p.id}`}>
+            <span><b>{p.data.title}</b><span class="meta">{p.data.category}, <time datetime={p.data.date.toISOString().slice(0, 10)}>{fmtDate(p.data.date)}</time>{p.data.author !== 'Roger Loomis' && <>, by {p.data.author}</>}</span></span>
+            <p>{p.data.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="more" data-more hidden><button class="btn btn--line" type="button"><span>Show all {posts.length} posts</span></button></div>
+    <div class="none" data-none hidden><p class="lede">Nothing matches that yet.</p><button class="btn" type="button"><span>Show every post</span></button></div>
+  </div>
+  <Newsletter />
+</Base>

@@ -1,0 +1,14 @@
+---
+// The RL from Roger's logo, broken where the name band cuts it, and mended.
+import Seam from './Seam.astro';
+import { crack, halves, type Pt } from '../lib/seam';
+const { seed = 'rl', text = 'RL', draw = 'view' } = Astro.props;
+const W = 1200, H = 520;
+const pts: Pt[] = [[0, 262], [260, 232], [560, 284], [860, 236], [1200, 268]];
+const cut = halves(crack(pts, seed, 20, 58), W, H);
+---
+<div class="mono" data-mono aria-hidden="true">
+  <span class="mono__half mono__half--a" style={`clip-path:${cut.a}`}><b>{text}</b></span>
+  <span class="mono__half mono__half--b" style={`clip-path:${cut.b}`}><b>{text}</b></span>
+  <Seam seed={seed} w={W} h={H} through={pts} jag={20} step={58} min={4} max={13} twigs={5} reach={150} stretch draw={draw} />
+</div>

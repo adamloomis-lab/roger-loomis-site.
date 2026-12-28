@@ -1,0 +1,20 @@
+---
+---
+<section class="news" aria-labelledby="news-h">
+  <div class="wrap news__in">
+    <div>
+      <h2 class="h-lg" id="news-h">Get the next one by email</h2>
+      <p class="lede">New posts and a word of encouragement from Roger. No noise, and you can stop any time.</p>
+    </div>
+    <form class="form" name="free-newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-send="netlify" data-done="Thank you. You are on the list.">
+      <input type="hidden" name="form-name" value="free-newsletter" />
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="form__two">
+        <div class="field"><label for="n-name">Your name (optional)</label><input id="n-name" name="name" type="text" autocomplete="name" /></div>
+        <div class="field"><label for="n-email">Email address</label><input id="n-email" name="email" type="email" autocomplete="email" required /></div>
+      </div>
+      <button class="btn" type="submit"><span>Send me new posts</span></button>
+      <p class="form__msg" role="status" tabindex="-1"></p>
+    </form>
+  </div>
+</section>

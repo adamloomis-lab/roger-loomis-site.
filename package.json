@@ -1,13 +1,23 @@
 {
   "name": "roger-loomis-site",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Roger Loomis website \u2014 static site with the Ask Roger assistant function.",
-  "dependencies": {
-    "@netlify/blobs": "^8.2.0"
-  },
+  "description": "Roger Loomis website: Astro static site with the Ask Roger assistant function.",
   "scripts": {
-    "narrate": "node scripts/narrate.mjs"
+    "dev": "astro dev --port 5241",
+    "build": "astro build",
+    "preview": "node scripts/serve.mjs dist 5240",
+    "og": "node scripts/og.mjs",
+    "sync-chat": "node scripts/sync-chat.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
   }
 }

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import MendedPhoto from '../components/MendedPhoto.astro';
+import church from '../assets/hope-community-church.jpg';
+import { site } from '../data/site';
+const c = site.church;
+const facts = [
+  ['Sunday service', '10:30 AM'],
+  ['Free breakfast', 'Hope Cafe is open 9:30 to 10:15 AM'],
+  ['What to wear', 'Whatever you like. There is no dress code.'],
+  ['Kids', 'They have their own classes'],
+  ['Music', 'Contemporary, with a live band'],
+  ['Parking', 'Free, right at the building'],
+];
+const ld = { '@context': 'https://schema.org', '@type': 'Church', name: c.name, url: c.url, address: { '@type': 'PostalAddress', streetAddress: c.street, addressLocality: c.city, addressRegion: c.state, postalCode: c.zip, addressCountry: 'US' }, employee: { '@id': `${site.url}/#roger` } };
+---
+<Base title="A church in Jefferson, Ohio | Roger Loomis" description="Hear Roger Loomis preach at Hope Community Church in Jefferson, Ohio. Sundays at 10:30 AM, with free breakfast at 9:30. 573 Goodale Rd." jsonLd={ld}>
+  <div class="head wrap">
+    <h1 class="h-xl">Come hear Roger in Jefferson, Ohio</h1>
+    <p class="lede">He grew up here, left to pastor in two other states, and came home to plant Hope Community Church. There is a seat for you, and there is breakfast.</p>
+  </div>
+  <div class="wrap">
+    <MendedPhoto src={church} alt="The front of Hope Community Church, a low grey building with stone trim, on a clear fall day" seed="church" w={1400} h={760} through={[[0, 520], [420, 590], [900, 520], [1400, 600]]} sizes="(max-width: 1520px) 92vw, 1400px" position="50% 42%" widths={[640, 1080, 1600]} loading="eager" />
+  </div>
+  <section class="sect">
+    <div class="wrap two two--top">
+      <div>
+        <h2 class="h-lg">Your first Sunday</h2>
+        <p class="lede">{c.street}<br />{c.city}, Ohio {c.zip}</p>
+        <div class="row" style="margin-top:28px">
+          <a class="btn" href={c.map} target="_blank" rel="noopener"><span>Get directions</span></a>
+          <a class="btn btn--line" href={c.url} target="_blank" rel="noopener"><span>Visit the church website</span></a>
+        </div>
+      </div>
+      <dl class="facts">{facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+    </div>
+  </section>
+  <section class="sect dark">
+    <div class="wrap two two--top">
+      <h2 class="h-lg">Too far to drive?</h2>
+      <div><p class="lede">Read what Roger is writing, or watch him on YouTube.</p><div class="row" style="margin-top:28px"><a class="btn btn--gold" href="/blog"><span>Read the blog</span></a><a class="btn btn--line" href="https://youtube.com/@RevRogerLoomis" target="_blank" rel="noopener"><span>Watch on YouTube</span></a></div></div>
+    </div>
+  </section>
+</Base>

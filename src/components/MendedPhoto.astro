@@ -1,0 +1,20 @@
+---
+// A photo broken along a crack and set back together with gold. Keep the crack off faces.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Seam from './Seam.astro';
+import { crack, halves, type Pt } from '../lib/seam';
+interface Props { src: ImageMetadata; alt: string; seed: string; w: number; h: number; through: Pt[]; sizes: string; position?: string; class?: string; loading?: 'lazy' | 'eager'; widths?: number[] }
+const { src, alt, seed, w, h, through, sizes, position = '50% 50%', class: cls, loading = 'lazy', widths = [420, 720, 1080] } = Astro.props;
+const cut = halves(crack(through, seed, 18, 60), w, h);
+const ws = widths.filter((x) => x <= src.width);
+---
+<div class:list={['photo', cls]} style={`aspect-ratio:${w}/${h}`} data-mend>
+  <div class="photo__half photo__half--a" style={`clip-path:${cut.a}`}>
+    <Image src={src} alt={alt} widths={ws} sizes={sizes} format="webp" quality={78} loading={loading} style={`object-position:${position}`} />
+  </div>
+  <div class="photo__half photo__half--b" style={`clip-path:${cut.b}`} aria-hidden="true">
+    <Image src={src} alt="" widths={ws} sizes={sizes} format="webp" quality={78} loading={loading} style={`object-position:${position}`} />
+  </div>
+  <Seam seed={seed} w={w} h={h} through={through} jag={18} step={60} min={4} max={11} twigs={3} reach={Math.min(w, h) * 0.22} stretch />
+</div>

@@ -1,0 +1,22 @@
+---
+const { subject, message = 'Your message', done = 'Thank you. Your message is on its way to Roger.', button = 'Send message' } = Astro.props;
+const subjects = ['General Inquiry', 'Book Question', 'Speaking Engagement', 'Group Study Pricing (Running Your Race)', 'Subscription Question', 'Other'];
+---
+<form class="form" action="https://formsubmit.co/contact@adamloomis.online" method="POST" data-send="https://formsubmit.co/ajax/contact@adamloomis.online" data-done={done}>
+  <input type="hidden" name="_captcha" value="false" />
+  <input type="hidden" name="_subject" value="New message from rogerloomis.us" />
+  <p class="hp" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="form__two">
+    <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required /></div>
+    <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+  </div>
+  {subject ? <input type="hidden" name="subject" value={subject} /> : (
+    <div class="field"><label for="subject">What is it about?</label>
+      <select id="subject" name="subject">{subjects.map((s) => <option>{s}</option>)}</select>
+    </div>
+  )}
+  <slot />
+  <div class="field"><label for="message">{message}</label><textarea id="message" name="message" required></textarea></div>
+  <button class="btn" type="submit"><span>{button}</span></button>
+  <p class="form__msg" role="status" tabindex="-1"></p>
+</form>

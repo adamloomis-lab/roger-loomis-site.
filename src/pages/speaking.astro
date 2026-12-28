@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import MendedPhoto from '../components/MendedPhoto.astro';
+import ContactForm from '../components/ContactForm.astro';
+import preaching from '../assets/roger-preaching.jpg';
+import { site } from '../data/site';
+const talks = [
+  ['Healing our broken places', 'Many people love Jesus and still carry wounds that will not go away. Roger tells his own story, and shows the difference between being saved and being healed.', '/preview/healing-our-broken-places', 'Read from Healing Our Broken Places'],
+  ['For pastors and their teams', 'Declining attendance, conflict, discouragement and the week after a hard Sunday. Practical help from someone who has pastored six churches.', '/preview/monday-morning-preacher', 'Read from Monday Morning Preacher'],
+  ['Raising children on purpose', 'Boundaries, teenagers, blended families and the empty nest, from a father of four and grandfather of nine.', '/preview/raising-parents-is-tough', 'Read from Raising Parents Is Tough'],
+  ['Men who lead at home', 'A call to husbands and fathers to be steel wrapped in velvet, and to lead their families God’s way.', '/blog/rise-up-men-of-god', 'Read Rise Up Men of God'],
+  ['Running your race', 'A foundation for new believers and the people who walk beside them. Works well as a group study.', '/preview/running-your-race', 'Read from Running Your Race'],
+];
+---
+<Base title="Invite Roger Loomis to speak" description="Invite Roger Loomis to speak at your church, men’s group, pastors’ gathering or book study. Healing, ministry, parenting and following Christ." jsonLd={{ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Christian speaker', provider: { '@id': `${site.url}/#roger` }, url: `${site.url}/speaking` }}>
+  <div class="head wrap two">
+    <div>
+      <h1 class="h-xl">Invite Roger to speak</h1>
+      <p class="lede">Nearly five decades in the pulpit, six churches and four books. Roger speaks about the things people carry and rarely say out loud, and about the God who heals them.</p>
+      <div class="row" style="margin-top:30px"><a class="btn" href="#invite"><span>Send an invitation</span></a></div>
+    </div>
+    <MendedPhoto src={preaching} alt="Roger preaching from the pulpit" seed="pulpit" w={800} h={800} through={[[0, 560], [260, 610], [540, 560], [800, 640]]} sizes="(max-width: 860px) 92vw, 46vw" position="50% 0" loading="eager" />
+  </div>
+  <section class="sect" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="h-lg" style="margin-bottom:.7em">What he speaks about</h2>
+      <ul class="talks">{talks.map(([h, t, href, l]) => <li><h3 class="h-md">{h}</h3><div><p>{t}</p><a class="link" href={href}><span class="mend">{l}</span></a></div></li>)}</ul>
+    </div>
+  </section>
+  <section class="sect" id="invite" style="background:var(--stone)">
+    <div class="wrap two two--top">
+      <div><h2 class="h-lg">Tell him about your group</h2><p class="lede">Share the date, the place and who will be there. Rough ideas are fine. If you are near Jefferson, Ohio, come and <a href="/church-in-jefferson-ohio">hear him on a Sunday</a> first.</p></div>
+      <ContactForm subject="Speaking Engagement" message="What would you like him to speak about?" button="Send the invitation" done="Thank you. Your invitation is on its way to Roger.">
+        <div class="form__two">
+          <div class="field"><label for="group">Church or group</label><input id="group" name="church_or_group" type="text" autocomplete="organization" /></div>
+          <div class="field"><label for="when">Date and place</label><input id="when" name="date_and_place" type="text" /></div>
+        </div>
+      </ContactForm>
+    </div>
+  </section>
+</Base>

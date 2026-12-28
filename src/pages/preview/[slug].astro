@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seam from '../../components/Seam.astro';
+import Cover from '../../components/Cover.astro';
+import previews from '../../data/previews.json';
+import { books, site } from '../../data/site';
+export const getStaticPaths = () => books.map((book) => ({ params: { slug: book.slug }, props: { book } }));
+const { book } = Astro.props;
+const p = (previews as Record<string, { sub: string; body: string }>)[book.slug];
+const free = book.slug === 'running-your-race';
+---
+<Base title={`${book.title}: a free preview`} description={`Read the opening of ${book.title} by Roger Loomis. ${book.short}`} type="book" jsonLd={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Books', item: `${site.url}/books` }, { '@type': 'ListItem', position: 2, name: book.title, item: `${site.url}/preview/${book.slug}` }] }}>
+  <article class="post">
+    <header class="post__head wrap">
+      <p class="post__crumb"><a href="/books">Books</a> / Preview</p>
+      <h1>{book.title}<small>{p.sub}</small></h1>
+      <Seam seed={`${book.slug}-p`} w={1400} h={110} through={[[0, 58], [500, 44], [960, 66], [1400, 50]]} jag={17} step={50} min={2.5} max={9} twigs={6} reach={70} draw="load" />
+    </header>
+    <div class="wrap post__grid">
+      <div class="vein" data-read="#words" aria-hidden="true">
+        <Seam seed={`${book.slug}-v`} w={60} h={640} through={[[30, 4], [22, 210], [38, 430], [30, 636]]} jag={8} step={30} min={2} max={6.5} twigs={5} reach={26} hair draw="manual" />
+      </div>
+      <div>
+        <div class="prose preview" id="words" set:html={p.body} />
+        <div class="more">
+          <h2 class="h-md">{free ? 'Read the whole guide free' : 'Keep reading'}</h2>
+          <p>{free ? 'This is just the opening of an eight-section discipleship guide.' : 'This is just the beginning. The chapters that follow go further.'}</p>
+          <div class="row">
+            <a class="btn" href={book.buy.href} target="_blank" rel="noopener"><span>{book.buy.label}</span></a>
+            <a class="btn btn--line" href={`/books#${book.slug}`}><span>About this book</span></a>
+          </div>
+        </div>
+      </div>
+      <aside class="side" aria-label="The book">
+        <Cover slug={book.slug} title={book.title} sizes="176px" loading="eager" />
+        <div><a class="link" href={book.buy.href} target="_blank" rel="noopener" aria-label={`${book.buy.label}: ${book.title}`}><span class="mend">{book.buy.label}</span></a></div>
+      </aside>
+    </div>
+  </article>
+</Base>
+<style is:global>
+  .preview cite { display: block; margin-top: .7em; font: 400 1.0625rem/1.4 var(--body); letter-spacing: 0; color: var(--muted); }
+  .more { margin-top: 56px; padding-top: 34px; border-top: 1px solid var(--line); }
+  .more p { margin: 10px 0 24px; }
+</style>

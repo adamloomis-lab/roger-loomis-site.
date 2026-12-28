@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import Monogram from './Monogram.astro';
+import { books, site } from '../data/site';
+const c = site.church;
+---
+<footer class="foot">
+  <div class="foot__in wrap">
+    <div class="foot__mark"><Monogram seed="footer" /></div>
+    <div class="foot__cols">
+      <div>
+        <h2>Roger Loomis</h2>
+        <p>Pastor, author and speaker in Jefferson, Ohio. Resourcing leaders to encourage others.</p>
+        <ul class="social">
+          {site.social.map((s) => <li><a href={s.href} aria-label={s.label} rel="me noopener" target="_blank"><Icon name={s.name} /></a></li>)}
+        </ul>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          {site.nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="Books">
+        <h2>Books</h2>
+        <ul>{books.map((b) => <li><a href={`/books#${b.slug}`}>{b.title}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2>Hear him on Sunday</h2>
+        <address>
+          <a href="/church-in-jefferson-ohio">{c.name}</a><br />{c.street}<br />{c.city}, {c.state} {c.zip}
+        </address>
+        <p>Service at 10:30 AM</p>
+      </div>
+    </div>
+    <div class="foot__end">
+      <p>© {new Date().getFullYear()} Roger Loomis</p>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+      <p>Website by <a href="https://adamloomismarketing.com" target="_blank" rel="noopener">Adam Loomis Marketing</a></p>
+    </div>
+  </div>
+</footer>

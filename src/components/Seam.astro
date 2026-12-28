@@ -1,0 +1,61 @@
+---
+// One gold seam. Pass the points it runs through; it breaks, pours and draws itself.
+import { bead, branches, crack, line, type Pt } from '../lib/seam';
+
+interface Props {
+  seed: string;
+  w: number;
+  h: number;
+  through: Pt[];
+  jag?: number;
+  step?: number;
+  min?: number;
+  max?: number;
+  taper?: 'none' | 'end' | 'both';
+  twigs?: number;
+  reach?: number;
+  stretch?: boolean;
+  class?: string;
+  /** 'view' draws when scrolled to, 'load' draws straight away, 'manual' leaves it to a script. */
+  /** Show the unmended crack underneath, so there is something to fill. */
+  hair?: boolean;
+  draw?: 'view' | 'load' | 'manual' | 'none';
+}
+const { seed, w, h, through, jag = 14, step = 46, min = 3, max = 10, taper = 'none', twigs = 0, reach = 120, stretch = false, draw = 'view', hair = false, class: cls } = Astro.props;
+const main = crack(through, seed, jag, step);
+const twig = branches(main, seed, twigs, reach);
+// How far along the main crack each twig leaves it, so gold reaches it at the right moment.
+const at = twig.map((t) => (main.findIndex((p) => p[0] === t[0][0] && p[1] === t[0][1]) / main.length).toFixed(3));
+const id = 's' + [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+---
+<svg class:list={['seam', cls]} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={stretch ? 'none' : 'xMidYMid meet'} aria-hidden="true" focusable="false" data-seam={draw}>
+  <defs>
+    <linearGradient id={`${id}-g`} x1="0" y1="0" x2={w} y2={h * 0.5} gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9a7024" /><stop offset=".14" stop-color="#d9b45f" /><stop offset=".27" stop-color="#b07f2a" />
+      <stop offset=".43" stop-color="#e9cd86" /><stop offset=".56" stop-color="#b5862f" /><stop offset=".74" stop-color="#d8b25a" />
+      <stop offset=".88" stop-color="#94691f" /><stop offset="1" stop-color="#cfa54b" />
+    </linearGradient>
+    <radialGradient id={`${id}-l`} data-glint gradientUnits="userSpaceOnUse" cx={-w} cy={h / 2} r={Math.min(w, h) * 0.34}>
+      <stop offset="0" stop-color="#fffbe9" /><stop offset=".35" stop-color="#fff3c9" stop-opacity=".75" /><stop offset="1" stop-color="#fff3c9" stop-opacity="0" />
+    </radialGradient>
+    <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x={-20} y={-20} width={w + 40} height={h + 40}>
+      <path class="seam__pour" d={line(main)} pathLength="1" fill="none" stroke="#fff" stroke-width={max * 5} stroke-linecap="round" stroke-linejoin="round" />
+      {twig.map((t, i) => <path class="seam__pour seam__pour--twig" style={`--i:${i};--at:${at[i]}`} d={line(t)} pathLength="1" fill="none" stroke="#fff" stroke-width={max * 3} stroke-linecap="round" />)}
+    </mask>
+  </defs>
+  {hair && <g fill="none" stroke="#8d9592" stroke-width="1.3"><path d={line(main)} />{twig.map((t) => <path d={line(t)} />)}</g>}
+  <g mask={`url(#${id}-m)`}>
+    <g class="seam__shade" transform="translate(0 1.6)" fill="#5d4210" opacity=".5">
+      <path d={bead(main, seed, min, max, taper)} />
+      {twig.map((t, i) => <path d={bead(t, seed + i, min * 0.35, max * 0.45, 'end')} />)}
+    </g>
+    <g fill={`url(#${id}-g)`}>
+      <path d={bead(main, seed, min, max, taper)} />
+      {twig.map((t, i) => <path d={bead(t, seed + i, min * 0.35, max * 0.45, 'end')} />)}
+    </g>
+    <g fill={`url(#${id}-l)`}>
+      <path d={bead(main, seed, min, max, taper)} />
+      {twig.map((t, i) => <path d={bead(t, seed + i, min * 0.35, max * 0.45, 'end')} />)}
+    </g>
+  </g>
+</svg>

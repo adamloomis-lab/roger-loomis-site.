@@ -1,0 +1,78 @@
+---
+import { existsSync } from 'node:fs';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Seam from '../../components/Seam.astro';
+import Cover from '../../components/Cover.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { allPosts, fmtDate, minutes, related } from '../../lib/posts';
+import { bookFor, site } from '../../data/site';
+export async function getStaticPaths() {
+  const all = await allPosts();
+  return all.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: all[i - 1], older: all[i + 1], more: related(post, all) } }));
+}
+const { post, newer, older, more } = Astro.props;
+const { title, subtitle, description, date, category, author } = post.data;
+const { Content } = await render(post);
+const book = bookFor(category);
+const url = `${site.url}/blog/${post.id}`;
+// Made by `npm run og`. Until then a post borrows the home page card.
+const card = existsSync(`public/og/${post.id}.jpg`) ? `/og/${post.id}.jpg` : '/og/home.jpg';
+const iso = date.toISOString().slice(0, 10);
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description, datePublished: iso, dateModified: iso, articleSection: category, url, mainEntityOfPage: url, image: `${site.url}${card}`, author: author === 'Roger Loomis' ? { '@id': `${site.url}/#roger`, '@type': 'Person', name: author, url: `${site.url}/about` } : { '@type': 'Person', name: author }, publisher: { '@id': `${site.url}/#roger` } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Blog', item: `${site.url}/blog` }, { '@type': 'ListItem', position: 2, name: title, item: url }] },
+];
+const topic = `/blog?topic=${encodeURIComponent(category)}`;
+---
+<Base title={subtitle ? `${title}: ${subtitle}` : title} description={description} image={card} type="article" jsonLd={ld}>
+  <article class="post">
+    <header class="post__head wrap">
+      <p class="post__crumb"><a href="/blog">Blog</a> / <a href={topic}>{category}</a></p>
+      <h1>{title}{subtitle && <small>{subtitle}</small>}</h1>
+      <p class="post__by meta">By {author}, <time datetime={iso}>{fmtDate(date)}</time>. {minutes(post)} minute read.</p>
+      <Seam seed={post.id} w={1400} h={110} through={[[0, 58], [500, 44], [960, 66], [1400, 50]]} jag={17} step={50} min={2.5} max={9} twigs={6} reach={70} draw="load" />
+    </header>
+    <div class="wrap post__grid">
+      <div class="vein" data-read="#words" aria-hidden="true">
+        <Seam seed={`${post.id}-v`} w={60} h={640} through={[[30, 4], [22, 210], [38, 430], [30, 636]]} jag={8} step={30} min={2} max={6.5} twigs={5} reach={26} hair draw="manual" />
+      </div>
+      <div>
+        <div class="prose" id="words"><Content /></div>
+        <div class="tools">
+          <button class="mend" type="button" data-larger aria-pressed="false">Larger text</button>
+          <button class="mend" type="button" data-copy>Copy the link</button>
+          <a class="mend" href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}>Email it</a>
+          <a class="mend" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener">Share on Facebook</a>
+          <button class="mend" type="button" data-print>Print</button>
+        </div>
+      </div>
+      <aside class="side" aria-label="Go deeper">
+        <a href={`/books#${book.slug}`} tabindex="-1" aria-hidden="true"><Cover slug={book.slug} title={book.title} sizes="176px" /></a>
+        <div>
+          <h2>{book.title}</h2>
+          <p>{book.short}</p>
+          <a class="link" href={`/preview/${book.slug}`} aria-label={`Read a preview of ${book.title}`}><span class="mend">Read a preview</span></a>
+        </div>
+      </aside>
+    </div>
+  </article>
+  <section class="after dark">
+    <div class="wrap after__in">
+      <div>
+        <h2 class="h-lg">Still thinking about it?</h2>
+        <p class="lede">Ask Roger a question about this post. The answer comes from what he has written.</p>
+        <button class="btn btn--gold" type="button" data-ask-roger><span>Ask Roger</span></button>
+      </div>
+      <div>
+        <h2 class="h-md">Read next</h2>
+        <ul class="rows" style="margin-top:18px">{more.map((p) => <li><a class="rowlink" href={`/blog/${p.id}`}><b>{p.data.title}</b><span class="meta">{p.data.category}, {minutes(p)} minute read</span></a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <nav class="wrap pn" aria-label="More posts">
+    {newer && <a href={`/blog/${newer.id}`} rel="prev"><span class="meta">Newer</span><br /><b class="mend">{newer.data.title}</b></a>}
+    {older && <a href={`/blog/${older.id}`} rel="next"><span class="meta">Older</span><br /><b class="mend">{older.data.title}</b></a>}
+  </nav>
+  <Newsletter />
+</Base>

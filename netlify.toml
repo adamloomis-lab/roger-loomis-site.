@@ -1,6 +1,9 @@
 [build]
-  publish = "."
-  command = ""
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
 
 [functions]
   directory = "netlify/functions"
@@ -16,17 +19,18 @@
   to = "/.netlify/functions/tts"
   status = 200
 
+# Pictures from the old site that shared links and emails may still point to.
+[[redirects]]
+  from = "/assets/*"
+  to = "/og/home.jpg"
+  status = 301
+
 [[headers]]
-  for = "/assets/media/*.mp4"
+  for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/audio/narration/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/assets/books/*"
+  for = "/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"

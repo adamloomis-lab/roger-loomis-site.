@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Seam from '../components/Seam.astro';
+import MendedPhoto from '../components/MendedPhoto.astro';
+import home from '../assets/roger-lori-home.jpg';
+import holding from '../assets/roger-with-book.jpg';
+import { site } from '../data/site';
+const story = [
+  ['He grew up in Jefferson', 'Roger was born in Ashtabula and raised in Jefferson, Ohio, the middle of seven children. He came to faith at fourteen, at a youth camp that cost his parents $23.'],
+  ['He heard a promise', 'In the summer of 1974 he sensed God say, “One day you will return to Jefferson and plant a church.” It would take forty years.'],
+  ['He met Lori', 'They met at Evangel University in Springfield, Missouri, and married in 1977. Roger went on to postgraduate work at Liberty University.'],
+  ['They pastored in three states', 'Roger and Lori led churches in North Carolina, Alabama and Ohio, through growth, challenge and change. He also served ten years as a hospice chaplain.'],
+  ['They came home and planted', 'Hope Community Church began in Jefferson in 2014 and moved to its home on Goodale Road in 2017. It is nondenominational, and Roger is still its lead pastor.'],
+  ['He started writing it down', 'Four books and dozens of blog posts later, the aim has not changed: resource leaders so they can encourage others.'],
+];
+const facts = [
+  ['Evangel University', 'Undergraduate degree in ministry and theology'],
+  ['Liberty University', 'Postgraduate studies in Christian leadership'],
+  ['Six churches pastored', 'Across North Carolina, Alabama and Ohio'],
+  ['E4 Ministry Network', 'Ordained minister in good standing'],
+  ['Hope Community Church', 'Founder and lead pastor, Jefferson, Ohio'],
+  ['Four published books', 'On ministry, parenting, healing and discipleship'],
+];
+---
+<Base title="About Roger Loomis" description="Roger Loomis is a pastor, author and speaker in Jefferson, Ohio. Six churches, four books, and nearly five decades of ministry beside his wife, Lori." type="profile" jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', url: `${site.url}/about`, mainEntity: { '@id': `${site.url}/#roger` } }}>
+  <div class="head wrap two">
+    <div>
+      <h1 class="h-xl">Pastor, husband, father, grandfather</h1>
+      <p class="lede">Roger Loomis writes and speaks from the trenches of real ministry. Not from a distance, but from decades of showing up, making mistakes, learning, and pressing forward in faith.</p>
+    </div>
+    <MendedPhoto src={home} alt="Roger and Lori Loomis at home" seed="home" w={760} h={860} through={[[0, 812], [260, 834], [520, 806], [760, 828]]} sizes="(max-width: 860px) 92vw, 46vw" position="50% 12%" loading="eager" />
+  </div>
+  <section class="sect life" id="story" aria-labelledby="story-h">
+    <div class="wrap life__grid">
+      <div class="life__pic"><h2 class="h-xl" id="story-h">Forty years to get home</h2></div>
+      <div class="life__vein" data-read="#story ol" aria-hidden="true">
+        <Seam seed="life" w={90} h={1300} through={[[45, 0], [30, 420], [60, 860], [45, 1300]]} jag={12} step={48} min={3} max={9} twigs={9} reach={40} stretch hair draw="manual" />
+      </div>
+      <ol>{story.map(([h, t]) => <li><h3>{h}</h3><p>{t}</p></li>)}</ol>
+    </div>
+  </section>
+  <section class="invite dark">
+    <div class="invite__pic"><Image src={holding} alt="Roger at church, holding a copy of Healing Our Broken Places" sizes="(max-width: 860px) 100vw, 50vw" format="webp" quality={78} /></div>
+    <div class="invite__say">
+      <h2 class="h-lg">His heart is simple</h2>
+      <p>To resource leaders so they can encourage others. His books are honest, practical and grounded in Scripture. Whether you are a new pastor in your first call, a seasoned leader, or a follower of Christ who wants to go deeper, he will meet you where you are.</p>
+      <div class="row"><a class="btn btn--light" href="/books"><span>See his books</span></a><a class="btn btn--line" href="/speaking"><span>Invite him to speak</span></a></div>
+    </div>
+  </section>
+  <section class="sect">
+    <div class="wrap two two--top">
+      <h2 class="h-lg">Where he studied and served</h2>
+      <dl class="facts">{facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+    </div>
+  </section>
+</Base>

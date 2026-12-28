@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import { books, site } from '../data/site';
+const ld = books.map((b) => ({ '@context': 'https://schema.org', '@type': 'Book', name: b.title, alternativeHeadline: b.subtitle, author: { '@id': `${site.url}/#roger` }, url: `${site.url}/books#${b.slug}`, description: b.blurb[0], inLanguage: 'en', ...(b.slug === 'healing-our-broken-places' ? { numberOfPages: 328, datePublished: '2026-03-24' } : {}) }));
+---
+<Base title="Books by Roger Loomis" description="Four books by pastor Roger Loomis on healing, parenting, ministry and following Christ. Read a preview, buy on Amazon, or download one free." jsonLd={ld}>
+  <div class="head wrap">
+    <h1 class="h-xl">Books by Roger Loomis</h1>
+    <p class="lede">Written for pastors, church leaders, parents and serious followers of Christ. Every one has a preview you can read right now.</p>
+  </div>
+  {books.map((b, i) => (
+    <section class:list={['book', { dark: i === 0 }]} id={b.slug} aria-labelledby={`${b.slug}-h`}>
+      <div class="wrap book__in">
+        <div class="book__pic"><Cover slug={b.slug} title={b.title} loading={i ? 'lazy' : 'eager'} sizes="(max-width: 860px) 60vw, 400px" /></div>
+        <div class="book__txt">
+          <h2 class="h-lg" id={`${b.slug}-h`}>{b.title}</h2>
+          <p class="book__sub">{b.subtitle}</p>
+          {b.blurb.map((t) => <p>{t}</p>)}
+          {b.list && <><p style="margin-top:1em">{b.list.intro}</p><ul>{b.list.items.map((x) => <li>{x}</li>)}</ul></>}
+          {b.after?.map((t) => <p>{t}</p>)}
+          {i === 0 && <p class="book__line">You are saved. And you don’t have to stay broken.</p>}
+          <div class="row">
+            <a class:list={['btn', { 'btn--gold': i === 0 }]} href={b.buy.href} target="_blank" rel="noopener" aria-label={`${b.buy.label}: ${b.title}`}><span>{b.buy.label}</span></a>
+            <a class="btn btn--line" href={`/preview/${b.slug}`} aria-label={`Read a preview of ${b.title}`}><span>Read a preview</span></a>
+          </div>
+          {b.note && <p class="book__note">{b.note}</p>}
+          {b.slug === 'running-your-race' && <p class="book__note">Printed copies are available for group studies. <a href="/contact?about=group">Ask about pricing</a>.</p>}
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="sect dark">
+    <div class="wrap two two--top">
+      <h2 class="h-lg">Not sure where to start?</h2>
+      <div>
+        <p class="lede">These books are for new pastors in a first church, seasoned leaders facing modern challenges, committed followers of Christ, and church members who want to understand and strengthen their congregation. They are especially helpful in smaller churches that want to be healthier and last longer.</p>
+        <div class="row" style="margin-top:28px">
+          <button class="btn btn--gold" type="button" data-ask-roger="Which of your books should I read first?"><span>Ask which one to read first</span></button>
+          <a class="btn btn--line" href="/contact?about=book"><span>Write to Roger</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
